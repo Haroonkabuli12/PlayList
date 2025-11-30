@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Professional MP3 Playlist</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      overflow: hidden;
+      flex-direction: column;
+    }
+
+    .title {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    .container {
+      width: 90%;
+      max-width: 900px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(20px);
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      animation: fadeIn 1.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      margin-top: 0;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+
+    #dropzone {
+      border: 2px dashed rgba(255,255,255,0.5);
+      padding: 40px;
+      border-radius: 18px;
+      text-align: center;
+      color: #eee;
+      margin-bottom: 20px;
+      transition: 0.3s;
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { box-shadow: 0 0 10px rgba(255,255,255,0.2); }
+      to { box-shadow: 0 0 25px rgba(255,255,255,0.5); }
+    }
+
+    #dropzone:hover {
+      background: rgba(255,255,255,0.1);
+      cursor: pointer;
+    }
+
+    #playlist li {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      transition: 0.3s;
+      animation: slideIn 0.5s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    #playlist li:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    button {
+      background: #ffce54;
+      color: black;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    button:hover {
+      transform: scale(1.1);
+      background: #ffdb6e;
+    }
+
+    .small-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    #audioPlayer {
+      margin-top: 15px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.3);
+      padding: 8px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="title">Made by Haroon Didar</div>
+
+  <div class="container">
+    <h1>🎵 Premium MP3 Playlist</h1>
+    <p style="text-align:center; opacity:0.9">Upload MP3 files and create your beautiful playlist.</p>
+
+    <input type="file" id="fileInput" accept="audio/mp3" multiple style="margin-bottom: 15px;" />
+
+    <div id="dropzone">Drag & Drop MP3 files here</div>
+
+    <h2>Playlist</h2>
+    <ul id="playlist"></ul>
+
+    <h2>Now Playing</h2>
+    <p id="nowPlaying">None</p>
+    <audio id="audioPlayer" controls></audio>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const dropzone = document.getElementById('dropzone');
+    const playlist = document.getElementById('playlist');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const nowPlaying = document.getElementById('nowPlaying');
+
+    let tracks = [];
+
+    function addFiles(files) {
+      for (let file of files) {
+        if (!file.name.toLowerCase().endsWith('.mp3')) continue;
+        const url = URL.createObjectURL(file);
+        tracks.push({ name: file.name, url });
+      }
+      renderPlaylist();
+    }
+
+    function renderPlaylist() {
+      playlist.innerHTML = '';
+      tracks.forEach((track, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <span>${index + 1}. ${track.name}</span>
+          <div>
+            <button class="small-btn" onclick="playTrack(${index})">Play</button>
+            <button class="small-btn" onclick="removeTrack(${index})" style="background:#ff6b6b;">Delete</button>
+          </div>
+        `;
+        playlist.appendChild(li);
+      });
+    }
+
+    function playTrack(index) {
+      const track = tracks[index];
+      audioPlayer.src = track.url;
+      audioPlayer.play();
+      nowPlaying.textContent = track.name;
+    }
+
+    function removeTrack(index) {
+      tracks.splice(index, 1);
+      renderPlaylist();
+    }
+
+    fileInput.addEventListener('change', (e) => addFiles(e.target.files));
+    dropzone.addEventListener('dragover', (e) => e.preventDefault());
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      addFiles(e.dataTransfer.files);
+    });
+  </script>
+</body>
+</html>
